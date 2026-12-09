@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Babbo Natale Segreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giocoso e pulito, come un'app per amici
+   IDEA: un gruppo di personaggini con gli occhioni che si passano il telefono
+   PICTURE: la lista dei partecipanti; rivelazione a schermo pieno con occhi giganti
+   COLOUR and TYPE: pagina tutta rossa, scritte bianche; Rubik
+   LAYOUT: colonna da app, titolo centrato, card illustrata, lista con pulsanti a pillola, tasto grande in basso */
+:root{color-scheme:light;--r:#d7192d;--rd:#8f0b1b;--rt:#fbe6e8;--rl:#f3c9cd;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--r);color:var(--w);font:500 16px/1.45 Rubik,system-ui,sans-serif}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--w);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:28px 20px calc(var(--fh,180px) + 8px)}
+.app .list{margin-top:auto}
+.head{text-align:center;margin-bottom:22px}
+.head h1{margin:0;font-size:clamp(26px,7vw,32px);font-weight:800;line-height:1.1;color:var(--w);text-wrap:balance}
+.head p{margin:8px auto 0;max-width:30ch;color:var(--w);opacity:.85;font-size:16px}
+.hero{position:relative;height:210px;border-radius:28px;background:#b8101f;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff2e 0 2px,transparent 2.6px) 0 0/28px 28px,radial-gradient(circle,#ffffff1f 0 4px,transparent 4.6px) 14px 14px/56px 56px}
+.cluster{position:relative;display:flex;flex-wrap:wrap;justify-content:center;max-width:270px;gap:0}
+.cluster .a{width:72px;height:72px;margin:-6px -7px;border-radius:50%;background:var(--w);box-shadow:0 0 0 4px #b8101f;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.cluster .more{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--r)}
+.cluster.ph .a{opacity:.35;animation:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hero .face{position:relative;width:200px}
+.rule{border:0;border-top:2px dashed #ffffff55;margin:22px 0}
+</style>
+<div class="app">
+  <header class="head">
+    <h1 id="h1">Crea il tuo gruppo</h1>
+    <p id="h2">Aggiungi chi partecipa al Babbo Natale Segreto</p>
+  </header>
+
+<style>
+.add{display:flex;gap:10px;margin-bottom:14px}
+.add input{flex:1;font-size:16px;font-weight:500;padding:0 18px;height:54px;border:0;border-radius:18px;background:#ffffff26;color:var(--w)}
+.add input::placeholder{color:var(--w);opacity:.7}
+.add input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--w)}
+.plus{flex:none;width:54px;height:54px;border:0;border-radius:18px;background:var(--w);color:var(--r);font-size:28px;font-weight:700;cursor:pointer;line-height:1}
+.msg{min-height:1.2em;margin:-6px 4px 8px;font-size:14px;color:var(--w)}
+.list{list-style:none;margin:0;padding:6px 16px;border:2px solid #ffffff40;border-radius:24px}
+.list:empty{display:none}
+.list li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1.5px solid #ffffff33}
+.list li:last-child{border-bottom:0}
+.list .a{width:52px;height:52px;flex:none}
+.list b{flex:1;font-weight:700;font-size:17px;color:var(--w);overflow-wrap:anywhere}
+.pill{flex:none;border:0;border-radius:99px;padding:0 18px;height:38px;font-weight:700;font-size:14px;cursor:pointer;background:var(--w);color:var(--r)}
+.pill.soft{background:#ffffff2e;color:var(--w)}
+.empty{text-align:center;color:var(--w);opacity:.75;font-size:15px;margin:6px 0 0}
+.foot{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:3;max-width:460px;margin:0 auto;padding:22px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#d7192d00,#d7192d 22%);transition:bottom .15s}
+.kb .foot{padding-bottom:12px}
+.big{display:block;width:100%;height:60px;border:0;border-radius:99px;background:var(--w);color:var(--r);font-weight:700;font-size:19px;cursor:pointer;box-shadow:0 5px 0 var(--rd);transition:transform .1s,box-shadow .1s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--rd)}
+.big:disabled{background:#ffffff59;color:var(--r);box-shadow:none;cursor:not-allowed}
+.big.line{background:transparent;color:var(--w);box-shadow:none}
+</style>
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty">Servono almeno 3 persone</p>
+  <div class="foot">
+  <form class="add" id="f"><input id="nm" placeholder="Nome del partecipante" maxlength="40" autocomplete="off" aria-label="Nome"><button class="plus" aria-label="Aggiungi">+</button></form>
+  <p class="msg" id="msg" role="alert"></p>
+  <button class="big" id="main">Estrai</button>
+  <button class="link" id="rs" hidden>Nuova estrazione</button></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:9;background:var(--r);color:var(--w);display:flex;align-items:flex-end;justify-content:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom));overflow-y:auto}
+.ov[hidden]{display:none}
+.ov::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff24 0 2px,transparent 2.6px) 0 0/28px 28px;pointer-events:none}
+.box{position:relative;max-width:400px;width:100%;text-align:center}
+.box p{margin:0 0 6px;font-size:18px;opacity:.9}
+.box h2{margin:0 0 26px;font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
+.box .big{background:var(--w);color:var(--r);box-shadow:0 5px 0 var(--rd)}
+.box .big+.big{margin-top:8px;background:transparent;color:var(--w);box-shadow:none}
+.box .big:disabled{background:#ffffff40;color:var(--w);box-shadow:none}
+.secret{min-height:1.1em;margin:4px 0 22px;font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05}
+.secret .val{display:none;overflow-wrap:anywhere}.secret.on .val{display:block}.secret.on .dots{display:none}
+.dots{opacity:.55;letter-spacing:.12em}
+.hold{display:block;width:176px;height:176px;margin:6px auto 26px;padding:24px;border:0;border-radius:50%;background:var(--w);color:var(--r);font-weight:800;font-size:17px;line-height:1.2;cursor:pointer;box-shadow:0 8px 0 var(--rd);transition:transform .08s,box-shadow .08s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold.on{transform:translateY(6px);box-shadow:0 2px 0 var(--rd)}
+.list li.cur{background:#ffffff1f;margin:0 -10px;padding-inline:10px;border-radius:16px;border-bottom-color:transparent}
+.wait{flex:none;font-size:14px;opacity:.6;padding-right:6px}
+.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--w);font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer}
+.link[hidden]{display:none}
+.lk{width:100%;margin:0 0 18px;padding:14px;border:0;border-radius:14px;background:#ffffff26;color:var(--w);font-size:14px;font-family:ui-monospace,monospace}
+.solo .app{display:none}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* personaggini: 4 forme, alternati rosso su chiaro / bianco su rosso */
+const SH=[
+  f=>`<circle cx="20" cy="21" r="12" fill="${f}"/>`,
+  f=>`<rect x="8.5" y="9.5" width="23" height="23" rx="8" fill="${f}"/>`,
+  f=>`<g fill="${f}">${[0,72,144,216,288].map(d=>{const a=(d-90)*Math.PI/180;return `<circle cx="${20+7*Math.cos(a)}" cy="${21+7*Math.sin(a)}" r="6.2"/>`}).join("")}<circle cx="20" cy="21" r="7.5"/></g>`,
+  f=>`<path d="M9 32V20a11 11 0 0 1 22 0v12l-3.7-2.6-3.6 2.6-3.7-2.6-3.7 2.6-3.6-2.6z" fill="${f}"/>`
+];
+const ava=(i,cls="a")=>{
+  const alt=i%2===1,bg=alt?"#8f0b1b":"#fff",fg=alt?"#fff":"#d7192d";
+  return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg}"/>${SH[i%4](fg)}</svg>`;
+};
+let S={ppl:[],pairs:null,seen:[]};
+try{const v=JSON.parse(localStorage.getItem("bns4")||"null");if(v)S={...S,...v}}catch(e){}
+const UP=x=>String(x).trim().replace(/\s+/g," ").toLocaleUpperCase("it-IT");
+S.ppl=S.ppl.map(UP);if(S.pairs)S.pairs=S.pairs.map(([g,r])=>[UP(g),UP(r)]);
+const save=()=>{try{localStorage.setItem("bns4",JSON.stringify(S))}catch(e){}};
+
+/* link per chi non è presente: abbinamento mascherato nell'#hash */
+const BASE=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?location.href.split("#")[0]:"https://claude.ai/artifact/Ap2nre5aG8cTWuk5qm3jbW",K="babbo-natale-segreto";
+const toHex=o=>[...new TextEncoder().encode(JSON.stringify(o))].map((b,i)=>(b^K.charCodeAt(i%K.length)).toString(16).padStart(2,"0")).join("");
+const fromHex=h=>{const b=new Uint8Array(h.match(/../g).map((x,i)=>parseInt(x,16)^K.charCodeAt(i%K.length)));return JSON.parse(new TextDecoder().decode(b))};
+const LINK=i=>`${BASE}#x-${toHex({g:S.pairs[i][0],r:S.pairs[i][1],n:Math.random().toString(36).slice(2,5)})}`;
+S.sent=S.sent||[];
+const nxt=()=>S.pairs.findIndex((x,i)=>!S.seen.includes(i));
+function render(){
+  const p=!!S.pairs;
+  $("f").hidden=p;$("msg").hidden=p;
+  if(p){
+    const k=S.seen.length,n=S.pairs.length,c=nxt();
+    $("h1").textContent=c>=0?`Tocca a ${S.pairs[c][0]}`:"Tutti hanno visto!";
+    $("h2").textContent=c>=0?`${k} di ${n} hanno già scoperto il loro abbinamento`:"Buona caccia al regalo";
+    $("list").innerHTML=S.pairs.map(([g],i)=>{const s=S.seen.includes(i);
+      return `<li${i===c?' class="cur"':""}>${ava(i)}<b>${esc(g)}</b>${s?`<button class="pill soft" data-p="${i}">${S.sent.includes(i)?"Link inviato":"Rivedi"}</button>`:i===c?`<button class="pill" data-p="${i}">Tocca a te</button>`:`<span class="wait">In attesa</span>`}</li>`}).join("");
+    $("empty").hidden=true;
+    if(c>=0){$("main").textContent=k?"Continua":"Inizia";$("main").className="big"}
+    else{$("main").textContent="Nuova estrazione";$("main").className="big line"}
+    $("main").disabled=false;$("rs").hidden=c<0;
+  }else{
+    $("h1").textContent="Crea il tuo gruppo";
+    $("h2").textContent="Aggiungi chi partecipa al Babbo Natale Segreto";
+    $("list").innerHTML=S.ppl.map((n,i)=>`<li>${ava(i)}<b>${esc(n)}</b><button class="pill soft" data-i="${i}" aria-label="Rimuovi ${esc(n)}">Rimuovi</button></li>`).join("");
+    const m=3-S.ppl.length;$("empty").hidden=m<=0;$("empty").textContent=S.ppl.length?`Ancora ${m} per iniziare`:"Servono almeno 3 persone";
+    $("main").textContent="Estrai";$("main").className="big";$("main").disabled=m>0;$("rs").hidden=true;
+  }
+  save();
+}
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();const n=UP($("nm").value);$("msg").textContent="";
+  if(!n)return;
+  if(S.ppl.includes(n)){$("msg").textContent=`${n} c'è già`;return}
+  S.ppl.push(n);$("nm").value="";render();$("nm").focus();
+});
+
+let cur=-1;
+const show=h=>{$("box").innerHTML=h;$("ov").hidden=false;document.body.style.overflow="hidden";$("box").querySelector("button").focus()};
+const close=()=>{$("ov").hidden=true;$("box").innerHTML="";document.body.style.overflow="";render()};
+
+/* schermata di passaggio: neutra, mostra solo a chi passare il telefono */
+function hand(i,intro){
+  cur=i;const g=esc(S.pairs[i][0]),again=S.seen.includes(i);
+  show(`<p>${intro||(again?"Vuoi rivedere il tuo abbinamento?":"Passa il telefono a")}</p><h2>${g}</h2><button class="big" data-a="me">Sono ${g}</button><button class="big" data-a="link">Non c'è? Copia il suo link</button><button class="big" data-a="n">${intro?"Più tardi":"Indietro"}</button>`);
+}
+/* tieni premuto per vedere */
+function reveal(solo){
+  const[g,r]=solo||S.pairs[cur];
+  show(`<p>${esc(g)}, fai il regalo a</p><div class="secret" id="sec"><span class="dots">• • •</span><span class="val">${esc(r)}</span></div><button class="hold" id="hold">Tieni premuto per vedere</button>${solo?`<p>Acqua in bocca!</p>`:`<button class="big" data-a="done" id="dn" disabled>Fatto, ho visto</button>`}`);
+  const h=$("hold"),sec=$("sec");
+  const on=e=>{e.preventDefault();sec.classList.add("on");h.classList.add("on");if($("dn"))$("dn").disabled=false};
+  const off=()=>{sec.classList.remove("on");h.classList.remove("on")};
+  h.addEventListener("pointerdown",e=>{h.setPointerCapture?.(e.pointerId);on(e)});
+  ["pointerup","pointercancel","lostpointercapture","blur"].forEach(t=>h.addEventListener(t,off));
+  h.addEventListener("contextmenu",e=>e.preventDefault());
+  h.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")on(e)});
+  h.addEventListener("keyup",off);
+}
+$("list").addEventListener("click",e=>{
+  const r=e.target.closest("[data-i]");if(r){S.ppl.splice(+r.dataset.i,1);render();return}
+  const p=e.target.closest("[data-p]");if(p)hand(+p.dataset.p);
+});
+const askReset=()=>show(`<h2>Rifare l'estrazione?</h2><button class="big" data-a="rs">Sì, rifai</button><button class="big" data-a="n">Annulla</button>`);
+$("rs").addEventListener("click",askReset);
+$("main").addEventListener("click",()=>{
+  if(S.pairs){const c=nxt();c>=0?hand(c):askReset();return}
+  const P=S.ppl,r=[...P];
+  const si=P.indexOf("SEBASTIANO"),fix=si>=0&&P.includes("CARLA");
+  /* coppie vietate in una sola direzione: [chi regala, a chi non può regalare] */
+  const NO=[["CHIARA","MICHELE"],["MICHELE","DANIEL"],["ELENA","IGOR"],["ROSARIO","LORIS"],["DANIEL","ELENA"],["SAMUELE","FEDERICA"],["FEDERICA","CARLA"],["CARLA","DAVIDE"],["IGOR","RICCARDO"],["DAVIDE","SAMUELE"],["RICCARDO","CHIARA"],["LORIS","ROSARIO"]];
+  const bad=(g,x)=>g===x||NO.some(([a,b])=>a===g&&b===x)||(fix&&g==="SEBASTIANO"&&x!=="CARLA");
+  let ok=false;
+  for(let t=0;t<50000&&!ok;t++){for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}ok=P.every((p,i)=>!bad(p,r[i]))}
+  if(!ok){$("msg").textContent="Non riesco a fare un'estrazione valida con questi nomi, riprova o aggiungi qualcuno";return}
+  S.pairs=P.map((p,i)=>[p,r[i]]);S.seen=[];S.sent=[];render();scrollTo({top:0,behavior:"smooth"});
+});
+$("box").addEventListener("click",e=>{
+  const a=e.target.closest("[data-a]")?.dataset.a;
+  if(a==="me")reveal();
+  else if(a==="done"||a==="cont")advance();
+  else if(a==="link"){const g=esc(S.pairs[cur][0]);if(!S.sent.includes(cur))S.sent.push(cur);
+    show(`<p>Manda questo link a</p><h2>${g}</h2><input class="lk" id="lk" readonly aria-label="Link" value="${esc(LINK(cur))}"><button class="big" data-a="copy" id="cp">Copia link</button><button class="big" data-a="cont">Continua</button>`)}
+  else if(a==="copy"){const v=$("lk").value;navigator.clipboard.writeText(v).then(()=>{$("cp").textContent="Copiato!"},()=>{$("lk").select();$("cp").textContent="Copialo a mano dal campo sopra"})}
+  else if(a==="n")close();
+  else if(a==="rs"){S.pairs=null;S.seen=[];S.sent=[];close()}
+});
+function advance(){if(!S.seen.includes(cur))S.seen.push(cur);save();const c=nxt();
+  c>=0?hand(c,"Ora passa il telefono a"):show(`<h2>Tutti hanno visto!</h2><p style="margin-bottom:26px">Buona caccia al regalo</p><button class="big" data-a="n">Chiudi</button>`)}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden&&!document.body.classList.contains("solo"))close()});
+/* il pannello in basso sale con la tastiera */
+const root=document.documentElement,foot=document.querySelector(".foot");
+const footRO=new ResizeObserver(()=>root.style.setProperty("--fh",foot.offsetHeight+"px"));footRO.observe(foot);
+const vv=window.visualViewport;
+const kb=()=>{if(!vv)return;const d=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));root.style.setProperty("--kb",d+"px");document.body.classList.toggle("kb",d>60)};
+if(vv){vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb)}
+$("nm").addEventListener("focus",()=>setTimeout(()=>{kb();scrollTo({top:document.body.scrollHeight})},300));
+$("nm").addEventListener("blur",()=>setTimeout(kb,300));
+
+function solo(){const m=location.hash.match(/^#x-([0-9a-f]+)$/);if(!m)return false;
+  try{const o=fromHex(m[1]);if(!o.g||!o.r)throw 0;document.body.classList.add("solo");reveal([o.g,o.r]);return true}
+  catch(e){return false}}
+addEventListener("hashchange",()=>{if(!solo())location.reload()});
+if(!solo())render();
+}
+</script>
+</body>
+</html>
