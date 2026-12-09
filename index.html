@@ -2,228 +2,308 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#d7192d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Babbo Segreto">
 <title>Babbo Natale Segreto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: giocoso e pulito, come un'app per amici
-   IDEA: un gruppo di personaggini con gli occhioni che si passano il telefono
-   PICTURE: la lista dei partecipanti; rivelazione a schermo pieno con occhi giganti
-   COLOUR and TYPE: pagina tutta rossa, scritte bianche; Rubik
-   LAYOUT: colonna da app, titolo centrato, card illustrata, lista con pulsanti a pillola, tasto grande in basso */
-:root{color-scheme:light;--r:#d7192d;--rd:#8f0b1b;--rt:#fbe6e8;--rl:#f3c9cd;--w:#fff}
-*{box-sizing:border-box;min-width:0}
+/* VOICE: un'app da serata tra amici: chiara, veloce, a prova di distrazione
+   IDEA: il telefono passa di mano in mano; ogni schermata dice una cosa sola
+   PICTURE: la lista dei partecipanti; le schermate di turno a tutto schermo
+   COLOUR and TYPE: tutto rosso, testi bianchi, superfici in bianco trasparente; Rubik
+   LAYOUT: contenuto in alto, comandi sempre in basso a portata di pollice */
+:root{color-scheme:light;--r:#d7192d;--rd:#8f0b1b;--w:#fff;--s1:#ffffff1f;--s2:#ffffff33;--m:#ffffffc7;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--r)}
 body{margin:0;background:var(--r);color:var(--w);font:500 16px/1.45 Rubik,system-ui,sans-serif}
-button,input{font:inherit}
+button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--w);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:28px 20px calc(var(--fh,180px) + 8px)}
-.app .list{margin-top:auto}
-.head{text-align:center;margin-bottom:22px}
-.head h1{margin:0;font-size:clamp(26px,7vw,32px);font-weight:800;line-height:1.1;color:var(--w);text-wrap:balance}
-.head p{margin:8px auto 0;max-width:30ch;color:var(--w);opacity:.85;font-size:16px}
-.hero{position:relative;height:210px;border-radius:28px;background:#b8101f;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff2e 0 2px,transparent 2.6px) 0 0/28px 28px,radial-gradient(circle,#ffffff1f 0 4px,transparent 4.6px) 14px 14px/56px 56px}
-.cluster{position:relative;display:flex;flex-wrap:wrap;justify-content:center;max-width:270px;gap:0}
-.cluster .a{width:72px;height:72px;margin:-6px -7px;border-radius:50%;background:var(--w);box-shadow:0 0 0 4px #b8101f;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
-.cluster .more{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--r)}
-.cluster.ph .a{opacity:.35;animation:none}
-@keyframes pop{from{transform:scale(.4);opacity:0}}
-.hero .face{position:relative;width:200px}
-.rule{border:0;border-top:2px dashed #ffffff55;margin:22px 0}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(28px + var(--sa-t)) 20px calc(var(--fh,190px) + 12px)}
+.head{text-align:center}
+.head h1{margin:0;font-size:clamp(28px,7.5vw,34px);font-weight:800;line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.head p{margin:8px auto 0;max-width:32ch;color:var(--m)}
+.prog{height:6px;border-radius:99px;background:var(--s2);margin:18px auto 0;max-width:240px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--w);border-radius:99px;transition:width .4s}
+.prog[hidden]{display:none}
+.body{margin-top:auto;padding-top:24px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;font-size:14px;font-weight:600;color:var(--m)}
+.list{list-style:none;margin:0;padding:4px 14px;background:var(--s1);border-radius:24px}
+.list li{display:flex;align-items:center;gap:14px;min-height:68px;padding:8px 0;border-bottom:1.5px solid var(--s1);animation:row .25s ease-out both}
+.list li:last-child{border-bottom:0}
+@keyframes row{from{opacity:0;transform:translateY(6px)}}
+.list .a{width:44px;height:44px;flex:none}
+.list b{flex:1;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.list li.cur{margin:4px -8px;padding-inline:8px;background:var(--s2);border-radius:16px;border-bottom-color:transparent}
+.list li.done b{opacity:.7}
+.x{flex:none;width:44px;height:44px;margin-right:-8px;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;opacity:.8}
+.x:hover{background:var(--s1);opacity:1}
+.pill{flex:none;border:0;border-radius:99px;padding:0 16px;height:40px;font-weight:700;font-size:14px;cursor:pointer;background:var(--w);color:var(--r);white-space:nowrap}
+.pill.soft{background:var(--s2);color:var(--w)}
+.wait{flex:none;font-size:14px;color:var(--m);padding-right:4px;white-space:nowrap}
+.empty{text-align:center;padding:28px 12px;background:var(--s1);border-radius:24px}
+.empty .shapes{display:flex;justify-content:center;margin-bottom:12px}
+.empty .shapes svg{width:48px;height:48px;margin:0 -5px;opacity:.5}
+.empty p{margin:0;color:var(--m)}
+.empty strong{display:block;color:var(--w);font-size:18px;margin-bottom:4px}
 </style>
-<div class="app">
+<main class="app">
   <header class="head">
-    <h1 id="h1">Crea il tuo gruppo</h1>
-    <p id="h2">Aggiungi chi partecipa al Babbo Natale Segreto</p>
+    <h1 id="h1">Babbo Natale Segreto</h1>
+    <p id="h2"></p>
+    <div class="prog" id="prog" hidden><i id="bar"></i></div>
   </header>
+  <section class="body">
+    <div class="lbl" id="lbl"></div>
+    <ul class="list" id="list" aria-live="polite"></ul>
+    <div class="empty" id="empty"></div>
+  </section>
+</main>
 
 <style>
-.add{display:flex;gap:10px;margin-bottom:14px}
-.add input{flex:1;font-size:16px;font-weight:500;padding:0 18px;height:54px;border:0;border-radius:18px;background:#ffffff26;color:var(--w)}
-.add input::placeholder{color:var(--w);opacity:.7}
-.add input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--w)}
-.plus{flex:none;width:54px;height:54px;border:0;border-radius:18px;background:var(--w);color:var(--r);font-size:28px;font-weight:700;cursor:pointer;line-height:1}
-.msg{min-height:1.2em;margin:-6px 4px 8px;font-size:14px;color:var(--w)}
-.list{list-style:none;margin:0;padding:6px 16px;border:2px solid #ffffff40;border-radius:24px}
-.list:empty{display:none}
-.list li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1.5px solid #ffffff33}
-.list li:last-child{border-bottom:0}
-.list .a{width:52px;height:52px;flex:none}
-.list b{flex:1;font-weight:700;font-size:17px;color:var(--w);overflow-wrap:anywhere}
-.pill{flex:none;border:0;border-radius:99px;padding:0 18px;height:38px;font-weight:700;font-size:14px;cursor:pointer;background:var(--w);color:var(--r)}
-.pill.soft{background:#ffffff2e;color:var(--w)}
-.empty{text-align:center;color:var(--w);opacity:.75;font-size:15px;margin:6px 0 0}
-.foot{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:3;max-width:460px;margin:0 auto;padding:22px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#d7192d00,#d7192d 22%);transition:bottom .15s}
+.foot{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:3;max-width:480px;margin:0 auto;padding:28px 20px calc(14px + var(--sa-b));background:linear-gradient(#d7192d00,#d7192d 26%);transition:bottom .15s}
 .kb .foot{padding-bottom:12px}
+.add{display:flex;gap:10px;margin-bottom:12px}
+.add input{flex:1;font-size:17px;font-weight:600;padding:0 18px;height:56px;border:0;border-radius:18px;background:var(--s2);text-transform:uppercase}
+.add input::placeholder{color:var(--m);text-transform:none;font-weight:500}
+.add input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--w)}
+.plus{flex:none;width:56px;height:56px;border:0;border-radius:18px;background:var(--w);color:var(--r);cursor:pointer;display:grid;place-items:center}
+.plus:disabled{opacity:.5}
+.msg{min-height:0;margin:-4px 6px 10px;font-size:14px;font-weight:600}
+.msg:empty{display:none}
 .big{display:block;width:100%;height:60px;border:0;border-radius:99px;background:var(--w);color:var(--r);font-weight:700;font-size:19px;cursor:pointer;box-shadow:0 5px 0 var(--rd);transition:transform .1s,box-shadow .1s}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--rd)}
-.big:disabled{background:#ffffff59;color:var(--r);box-shadow:none;cursor:not-allowed}
-.big.line{background:transparent;color:var(--w);box-shadow:none}
+.big:disabled{background:var(--s2);color:var(--m);box-shadow:none;cursor:not-allowed;transform:none}
+.txt{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;font-weight:700;font-size:16px;cursor:pointer;color:var(--w);opacity:.9}
+.txt[hidden]{display:none}
+.toast{position:fixed;left:50%;top:calc(14px + var(--sa-t));transform:translate(-50%,-12px);z-index:4;display:flex;align-items:center;gap:6px;max-width:calc(100% - 40px);padding:6px 6px 6px 18px;border-radius:99px;background:var(--w);color:var(--r);font-weight:600;font-size:15px;box-shadow:0 8px 24px #0003;opacity:0;pointer-events:none;transition:all .25s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;border:0;border-radius:99px;background:var(--r);color:var(--w);font-weight:700;height:36px;padding:0 14px;cursor:pointer}
 </style>
-  <ul class="list" id="list"></ul>
-  <p class="empty" id="empty">Servono almeno 3 persone</p>
-  <div class="foot">
-  <form class="add" id="f"><input id="nm" placeholder="Nome del partecipante" maxlength="40" autocomplete="off" aria-label="Nome"><button class="plus" aria-label="Aggiungi">+</button></form>
+<div class="foot" id="foot">
+  <form class="add" id="f">
+    <label class="sr" for="nm">Nome del partecipante</label>
+    <input id="nm" placeholder="Scrivi un nome" maxlength="30" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+    <button class="plus" id="plus" aria-label="Aggiungi"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </form>
   <p class="msg" id="msg" role="alert"></p>
-  <button class="big" id="main">Estrai</button>
-  <button class="link" id="rs" hidden>Nuova estrazione</button></div>
+  <button class="big" id="main">Fai l'estrazione</button>
+  <button class="txt" id="rs" hidden>Nuova estrazione</button>
 </div>
+<div class="toast" id="toast" role="status"><span id="tt"></span><button id="undo">Annulla</button></div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:9;background:var(--r);color:var(--w);display:flex;align-items:flex-end;justify-content:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom));overflow-y:auto}
+.ov{position:fixed;inset:0;z-index:9;background:var(--r);display:flex;align-items:flex-end;justify-content:center;padding:calc(24px + var(--sa-t)) 24px calc(20px + var(--sa-b));overflow-y:auto}
 .ov[hidden]{display:none}
-.ov::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff24 0 2px,transparent 2.6px) 0 0/28px 28px;pointer-events:none}
-.box{position:relative;max-width:400px;width:100%;text-align:center}
-.box p{margin:0 0 6px;font-size:18px;opacity:.9}
-.box h2{margin:0 0 26px;font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
-.box .big{background:var(--w);color:var(--r);box-shadow:0 5px 0 var(--rd)}
-.box .big+.big{margin-top:8px;background:transparent;color:var(--w);box-shadow:none}
-.box .big:disabled{background:#ffffff40;color:var(--w);box-shadow:none}
-.secret{min-height:1.1em;margin:4px 0 22px;font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05}
-.secret .val{display:none;overflow-wrap:anywhere}.secret.on .val{display:block}.secret.on .dots{display:none}
-.dots{opacity:.55;letter-spacing:.12em}
-.hold{display:block;width:176px;height:176px;margin:6px auto 26px;padding:24px;border:0;border-radius:50%;background:var(--w);color:var(--r);font-weight:800;font-size:17px;line-height:1.2;cursor:pointer;box-shadow:0 8px 0 var(--rd);transition:transform .08s,box-shadow .08s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.hold.on{transform:translateY(6px);box-shadow:0 2px 0 var(--rd)}
-.list li.cur{background:#ffffff1f;margin:0 -10px;padding-inline:10px;border-radius:16px;border-bottom-color:transparent}
-.wait{flex:none;font-size:14px;opacity:.6;padding-right:6px}
-.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--w);font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer}
-.link[hidden]{display:none}
-.lk{width:100%;margin:0 0 18px;padding:14px;border:0;border-radius:14px;background:#ffffff26;color:var(--w);font-size:14px;font-family:ui-monospace,monospace}
-.solo .app{display:none}
+.box{width:100%;max-width:420px;text-align:center;animation:up .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.step{display:inline-block;margin-bottom:14px;padding:5px 12px;border-radius:99px;background:var(--s2);font-size:13px;font-weight:700}
+.box p{margin:0 0 6px;font-size:18px;color:var(--m)}
+.box h2{margin:0 0 28px;font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.secret{min-height:1.1em;margin:4px 0 26px;font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.04}
+.secret .val{display:none;overflow-wrap:anywhere}
+.secret.on .val{display:block;animation:pop .2s ease-out}
+.secret.on .dots{display:none}
+@keyframes pop{from{transform:scale(.92);opacity:.4}}
+.dots{opacity:.5;letter-spacing:.14em}
+.hold{position:relative;display:grid;place-items:center;width:184px;height:184px;margin:0 auto 30px;padding:24px;border:0;border-radius:50%;background:var(--w);color:var(--r);font-weight:800;font-size:17px;line-height:1.2;cursor:pointer;box-shadow:0 8px 0 var(--rd),0 0 0 0 #ffffff55;transition:transform .08s,box-shadow .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold:not(.on):not(.used){animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 8px 0 var(--rd),0 0 0 14px #ffffff22}}
+.hold.on{transform:translateY(6px);box-shadow:0 2px 0 var(--rd),0 0 0 0 #fff0}
+.lk{width:100%;margin:0 0 20px;padding:14px;border:0;border-radius:14px;background:var(--s2);font-size:13px;font-family:ui-monospace,monospace;text-align:center}
+.brand{position:fixed;top:calc(18px + var(--sa-t));left:0;right:0;text-align:center;font-weight:700;font-size:15px;color:var(--m);display:none}
+.solo .brand{display:block}
+.solo .app,.solo .foot{display:none}
 </style>
-<div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<p class="brand">Babbo Natale Segreto</p>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="box" id="box"></div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
-/* personaggini: 4 forme, alternati rosso su chiaro / bianco su rosso */
+/* forme dei partecipanti */
 const SH=[
   f=>`<circle cx="20" cy="21" r="12" fill="${f}"/>`,
   f=>`<rect x="8.5" y="9.5" width="23" height="23" rx="8" fill="${f}"/>`,
-  f=>`<g fill="${f}">${[0,72,144,216,288].map(d=>{const a=(d-90)*Math.PI/180;return `<circle cx="${20+7*Math.cos(a)}" cy="${21+7*Math.sin(a)}" r="6.2"/>`}).join("")}<circle cx="20" cy="21" r="7.5"/></g>`,
+  f=>`<g fill="${f}">${[0,72,144,216,288].map(d=>{const a=(d-90)*Math.PI/180;return `<circle cx="${(20+7*Math.cos(a)).toFixed(2)}" cy="${(21+7*Math.sin(a)).toFixed(2)}" r="6.2"/>`}).join("")}<circle cx="20" cy="21" r="7.5"/></g>`,
   f=>`<path d="M9 32V20a11 11 0 0 1 22 0v12l-3.7-2.6-3.6 2.6-3.7-2.6-3.7 2.6-3.6-2.6z" fill="${f}"/>`
 ];
-const ava=(i,cls="a")=>{
-  const alt=i%2===1,bg=alt?"#8f0b1b":"#fff",fg=alt?"#fff":"#d7192d";
-  return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg}"/>${SH[i%4](fg)}</svg>`;
-};
-let S={ppl:[],pairs:null,seen:[]};
+const ava=i=>{const alt=i%2===1;return `<svg class="a" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${alt?"#8f0b1b":"#fff"}"/>${SH[i%4](alt?"#fff":"#d7192d")}</svg>`};
+const X=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+/* stato */
+let S={ppl:[],pairs:null,seen:[],sent:[]};
 try{const v=JSON.parse(localStorage.getItem("bns4")||"null");if(v)S={...S,...v}}catch(e){}
 const UP=x=>String(x).trim().replace(/\s+/g," ").toLocaleUpperCase("it-IT");
-S.ppl=S.ppl.map(UP);if(S.pairs)S.pairs=S.pairs.map(([g,r])=>[UP(g),UP(r)]);
+S.ppl=S.ppl.map(UP);if(S.pairs)S.pairs=S.pairs.map(([g,r])=>[UP(g),UP(r)]);S.sent=S.sent||[];S.seen=S.seen||[];
 const save=()=>{try{localStorage.setItem("bns4",JSON.stringify(S))}catch(e){}};
+const cap=n=>n.charAt(0)+n.slice(1).toLocaleLowerCase("it-IT");
 
 /* link per chi non è presente: abbinamento mascherato nell'#hash */
 const BASE=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?location.href.split("#")[0]:"https://claude.ai/artifact/Ap2nre5aG8cTWuk5qm3jbW",K="babbo-natale-segreto";
 const toHex=o=>[...new TextEncoder().encode(JSON.stringify(o))].map((b,i)=>(b^K.charCodeAt(i%K.length)).toString(16).padStart(2,"0")).join("");
 const fromHex=h=>{const b=new Uint8Array(h.match(/../g).map((x,i)=>parseInt(x,16)^K.charCodeAt(i%K.length)));return JSON.parse(new TextDecoder().decode(b))};
 const LINK=i=>`${BASE}#x-${toHex({g:S.pairs[i][0],r:S.pairs[i][1],n:Math.random().toString(36).slice(2,5)})}`;
-S.sent=S.sent||[];
+
 const nxt=()=>S.pairs.findIndex((x,i)=>!S.seen.includes(i));
+
+/* render pagina principale */
 function render(){
   const p=!!S.pairs;
   $("f").hidden=p;$("msg").hidden=p;
   if(p){
     const k=S.seen.length,n=S.pairs.length,c=nxt();
-    $("h1").textContent=c>=0?`Tocca a ${S.pairs[c][0]}`:"Tutti hanno visto!";
-    $("h2").textContent=c>=0?`${k} di ${n} hanno già scoperto il loro abbinamento`:"Buona caccia al regalo";
-    $("list").innerHTML=S.pairs.map(([g],i)=>{const s=S.seen.includes(i);
-      return `<li${i===c?' class="cur"':""}>${ava(i)}<b>${esc(g)}</b>${s?`<button class="pill soft" data-p="${i}">${S.sent.includes(i)?"Link inviato":"Rivedi"}</button>`:i===c?`<button class="pill" data-p="${i}">Tocca a te</button>`:`<span class="wait">In attesa</span>`}</li>`}).join("");
-    $("empty").hidden=true;
-    if(c>=0){$("main").textContent=k?"Continua":"Inizia";$("main").className="big"}
-    else{$("main").textContent="Nuova estrazione";$("main").className="big line"}
-    $("main").disabled=false;$("rs").hidden=c<0;
+    $("h1").textContent=c>=0?`Tocca a ${S.pairs[c][0]}`:"Tutti pronti!";
+    $("h2").textContent=c>=0?`Passa il telefono a ${cap(S.pairs[c][0])}`:"Ognuno sa a chi fare il regalo. Buona caccia!";
+    $("prog").hidden=false;$("bar").style.width=(k/n*100)+"%";
+    $("lbl").innerHTML=`<span>Turni</span><span>${k} di ${n}</span>`;
+    $("list").innerHTML=S.pairs.map(([g],i)=>{const d=S.seen.includes(i),cur=i===c;
+      const act=d?`<button class="pill soft" data-p="${i}">${S.sent.includes(i)?"Link inviato":"Rivedi"}</button>`
+        :cur?`<button class="pill" data-p="${i}">Tocca a te</button>`:`<span class="wait">In attesa</span>`;
+      return `<li class="${cur?"cur":""}${d?" done":""}">${ava(i)}<b>${esc(g)}</b>${act}</li>`}).join("");
+    $("list").hidden=false;$("empty").hidden=true;
+    $("main").textContent=c<0?"Chiudi turni":k?`Continua con ${cap(S.pairs[c][0])}`:`Inizia con ${cap(S.pairs[c][0])}`;
+    $("main").disabled=c<0;$("main").hidden=c<0;$("rs").hidden=false;
+    const cr=$("list").querySelector(".cur");if(cr)cr.scrollIntoView({block:"nearest"});
   }else{
-    $("h1").textContent="Crea il tuo gruppo";
-    $("h2").textContent="Aggiungi chi partecipa al Babbo Natale Segreto";
-    $("list").innerHTML=S.ppl.map((n,i)=>`<li>${ava(i)}<b>${esc(n)}</b><button class="pill soft" data-i="${i}" aria-label="Rimuovi ${esc(n)}">Rimuovi</button></li>`).join("");
-    const m=3-S.ppl.length;$("empty").hidden=m<=0;$("empty").textContent=S.ppl.length?`Ancora ${m} per iniziare`:"Servono almeno 3 persone";
-    $("main").textContent="Estrai";$("main").className="big";$("main").disabled=m>0;$("rs").hidden=true;
+    const n=S.ppl.length,m=Math.max(0,3-n);
+    $("h1").textContent="Babbo Natale Segreto";
+    $("h2").textContent="Aggiungi chi partecipa, poi fate l'estrazione passandovi il telefono";
+    $("prog").hidden=true;
+    $("lbl").innerHTML=n?`<span>Partecipanti</span><span>${n}</span>`:"";
+    $("list").innerHTML=S.ppl.map((x,i)=>`<li>${ava(i)}<b>${esc(x)}</b><button class="x" data-i="${i}" aria-label="Rimuovi ${esc(x)}">${X}</button></li>`).join("");
+    $("list").hidden=!n;
+    $("empty").hidden=n>=3;
+    $("empty").innerHTML=n?`<p>Ancora ${m} ${m===1?"persona":"persone"} per iniziare</p>`:`<div class="shapes">${[0,1,2].map(ava).join("")}</div><strong>Chi partecipa?</strong><p>Servono almeno 3 persone</p>`;
+    if(n)$("empty").style.marginTop="12px";else $("empty").style.marginTop="0";
+    $("main").hidden=false;$("main").disabled=n<3;$("main").textContent=n<3?"Fai l'estrazione":`Fai l'estrazione (${n})`;
+    $("rs").hidden=true;
   }
   save();
 }
 
+/* aggiunta e rimozione con annulla */
 $("f").addEventListener("submit",e=>{
   e.preventDefault();const n=UP($("nm").value);$("msg").textContent="";
-  if(!n)return;
-  if(S.ppl.includes(n)){$("msg").textContent=`${n} c'è già`;return}
+  if(!n){$("nm").focus();return}
+  if(S.ppl.includes(n)){$("msg").textContent=`${n} è già nella lista`;buzz(40);return}
   S.ppl.push(n);$("nm").value="";render();$("nm").focus();
+  const l=$("list").lastElementChild;if(l)l.scrollIntoView({block:"nearest"});
 });
+let last=null,tt;
+const toast=t=>{$("tt").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),4500)};
+$("undo").addEventListener("click",()=>{if(last&&!S.pairs&&!S.ppl.includes(last.n)){S.ppl.splice(last.i,0,last.n);render()}last=null;$("toast").classList.remove("on")});
 
+/* overlay */
 let cur=-1;
-const show=h=>{$("box").innerHTML=h;$("ov").hidden=false;document.body.style.overflow="hidden";$("box").querySelector("button").focus()};
+const show=h=>{$("box").innerHTML=h;$("ov").hidden=false;document.body.style.overflow="hidden";$("toast").classList.remove("on");const b=$("box").querySelector("button");b&&b.focus()};
 const close=()=>{$("ov").hidden=true;$("box").innerHTML="";document.body.style.overflow="";render()};
 
-/* schermata di passaggio: neutra, mostra solo a chi passare il telefono */
 function hand(i,intro){
-  cur=i;const g=esc(S.pairs[i][0]),again=S.seen.includes(i);
-  show(`<p>${intro||(again?"Vuoi rivedere il tuo abbinamento?":"Passa il telefono a")}</p><h2>${g}</h2><button class="big" data-a="me">Sono ${g}</button><button class="big" data-a="link">Non c'è? Copia il suo link</button><button class="big" data-a="n">${intro?"Più tardi":"Indietro"}</button>`);
+  cur=i;const g=esc(S.pairs[i][0]),again=S.seen.includes(i),n=S.pairs.length;
+  show(`<span class="step">${again?"Di nuovo":`Turno ${S.seen.length+1} di ${n}`}</span><p>${intro||(again?"Vuoi rivedere l'abbinamento di":"Passa il telefono a")}</p><h2 id="ovt">${g}</h2>
+  <button class="big" data-a="me">Sono ${esc(cap(S.pairs[i][0]))}</button>
+  <button class="txt" data-a="link">Non c'è? Mandagli il link</button>
+  <button class="txt" data-a="n">${intro?"Più tardi":"Indietro"}</button>`);
 }
-/* tieni premuto per vedere */
 function reveal(solo){
   const[g,r]=solo||S.pairs[cur];
-  show(`<p>${esc(g)}, fai il regalo a</p><div class="secret" id="sec"><span class="dots">• • •</span><span class="val">${esc(r)}</span></div><button class="hold" id="hold">Tieni premuto per vedere</button>${solo?`<p>Acqua in bocca!</p>`:`<button class="big" data-a="done" id="dn" disabled>Fatto, ho visto</button>`}`);
+  show(`<p id="ovt">${esc(cap(g))}, fai il regalo a</p><div class="secret" id="sec" aria-live="polite"><span class="dots" aria-label="nascosto">• • •</span><span class="val">${esc(r)}</span></div>
+  <button class="hold" id="hold"><span id="hl">Tieni premuto per vedere</span></button>
+  ${solo?`<p>Acqua in bocca, è un segreto!</p>`:`<button class="big" data-a="done" id="dn" disabled>Fatto, ho visto</button>`}`);
   const h=$("hold"),sec=$("sec");
-  const on=e=>{e.preventDefault();sec.classList.add("on");h.classList.add("on");if($("dn"))$("dn").disabled=false};
-  const off=()=>{sec.classList.remove("on");h.classList.remove("on")};
-  h.addEventListener("pointerdown",e=>{h.setPointerCapture?.(e.pointerId);on(e)});
+  const on=e=>{e.preventDefault();if(sec.classList.contains("on"))return;sec.classList.add("on");h.classList.add("on","used");$("hl").textContent="Rilascia per nascondere";buzz(25);if($("dn"))$("dn").disabled=false};
+  const off=()=>{sec.classList.remove("on");h.classList.remove("on");$("hl").textContent="Tieni premuto per vedere"};
+  h.addEventListener("pointerdown",e=>{try{h.setPointerCapture(e.pointerId)}catch(x){}on(e)});
   ["pointerup","pointercancel","lostpointercapture","blur"].forEach(t=>h.addEventListener(t,off));
   h.addEventListener("contextmenu",e=>e.preventDefault());
   h.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")on(e)});
   h.addEventListener("keyup",off);
 }
-$("list").addEventListener("click",e=>{
-  const r=e.target.closest("[data-i]");if(r){S.ppl.splice(+r.dataset.i,1);render();return}
-  const p=e.target.closest("[data-p]");if(p)hand(+p.dataset.p);
-});
-const askReset=()=>show(`<h2>Rifare l'estrazione?</h2><button class="big" data-a="rs">Sì, rifai</button><button class="big" data-a="n">Annulla</button>`);
-$("rs").addEventListener("click",askReset);
-$("main").addEventListener("click",()=>{
-  if(S.pairs){const c=nxt();c>=0?hand(c):askReset();return}
+function linkScreen(){
+  const g=S.pairs[cur][0],url=LINK(cur);if(!S.sent.includes(cur))S.sent.push(cur);save();
+  const canShare=!!navigator.share;
+  show(`<span class="step">Link personale</span><p>Manda questo link a</p><h2 id="ovt">${esc(g)}</h2><input class="lk" id="lk" readonly aria-label="Link personale" value="${esc(url)}">
+  <button class="big" data-a="${canShare?"share":"copy"}" id="cp">${canShare?"Invia link":"Copia link"}</button>
+  ${canShare?`<button class="txt" data-a="copy" id="cp2">Copia link</button>`:""}
+  <button class="txt" data-a="cont">Continua</button>`);
+}
+const msgFor=g=>`🎅 Babbo Natale Segreto\nCiao ${cap(g)}! Apri il link e tieni premuto per scoprire a chi fai il regalo:`;
+function advance(){
+  if(!S.seen.includes(cur))S.seen.push(cur);save();const c=nxt();
+  c>=0?hand(c,"Ora passa il telefono a"):show(`<span class="step">Fine</span><h2 id="ovt">Tutti pronti!</h2><p style="margin:-14px 0 28px">Ognuno sa a chi fare il regalo</p><button class="big" data-a="n">Chiudi</button>`);
+}
+const askReset=()=>show(`<h2 id="ovt">Rifare l'estrazione?</h2><p style="margin:-14px 0 28px">Gli abbinamenti attuali e i link già inviati non varranno più</p><button class="big" data-a="rs">Sì, rifai</button><button class="txt" data-a="n">Annulla</button>`);
+
+/* estrazione */
+function draw(){
   const P=S.ppl,r=[...P];
   const si=P.indexOf("SEBASTIANO"),fix=si>=0&&P.includes("CARLA");
   /* coppie vietate in una sola direzione: [chi regala, a chi non può regalare] */
   const NO=[["CHIARA","MICHELE"],["MICHELE","DANIEL"],["ELENA","IGOR"],["ROSARIO","LORIS"],["DANIEL","ELENA"],["SAMUELE","FEDERICA"],["FEDERICA","CARLA"],["CARLA","DAVIDE"],["IGOR","RICCARDO"],["DAVIDE","SAMUELE"],["RICCARDO","CHIARA"],["LORIS","ROSARIO"]];
   const bad=(g,x)=>g===x||NO.some(([a,b])=>a===g&&b===x)||(fix&&g==="SEBASTIANO"&&x!=="CARLA");
-  let ok=false;
-  for(let t=0;t<50000&&!ok;t++){for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}ok=P.every((p,i)=>!bad(p,r[i]))}
-  if(!ok){$("msg").textContent="Non riesco a fare un'estrazione valida con questi nomi, riprova o aggiungi qualcuno";return}
-  S.pairs=P.map((p,i)=>[p,r[i]]);S.seen=[];S.sent=[];render();scrollTo({top:0,behavior:"smooth"});
+  for(let t=0;t<50000;t++){
+    for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+    if(P.every((p,i)=>!bad(p,r[i])))return P.map((p,i)=>[p,r[i]]);
+  }
+  return null;
+}
+
+/* eventi */
+$("list").addEventListener("click",e=>{
+  const r=e.target.closest("[data-i]");
+  if(r){const i=+r.dataset.i;last={n:S.ppl[i],i};S.ppl.splice(i,1);render();toast(`${last.n} rimosso`);return}
+  const p=e.target.closest("[data-p]");if(p)hand(+p.dataset.p);
 });
+$("main").addEventListener("click",()=>{
+  if(S.pairs){const c=nxt();if(c>=0)hand(c);return}
+  const res=draw();
+  if(!res){$("msg").textContent="Non riesco a fare un'estrazione valida con questi nomi. Aggiungi qualcuno e riprova.";return}
+  S.pairs=res;S.seen=[];S.sent=[];buzz([20,60,20]);render();scrollTo({top:0,behavior:"smooth"});
+});
+$("rs").addEventListener("click",askReset);
 $("box").addEventListener("click",e=>{
   const a=e.target.closest("[data-a]")?.dataset.a;
   if(a==="me")reveal();
   else if(a==="done"||a==="cont")advance();
-  else if(a==="link"){const g=esc(S.pairs[cur][0]);if(!S.sent.includes(cur))S.sent.push(cur);
-    show(`<p>Manda questo link a</p><h2>${g}</h2><input class="lk" id="lk" readonly aria-label="Link" value="${esc(LINK(cur))}"><button class="big" data-a="copy" id="cp">Copia link</button><button class="big" data-a="cont">Continua</button>`)}
-  else if(a==="copy"){const v=$("lk").value;navigator.clipboard.writeText(v).then(()=>{$("cp").textContent="Copiato!"},()=>{$("lk").select();$("cp").textContent="Copialo a mano dal campo sopra"})}
+  else if(a==="link")linkScreen();
+  else if(a==="share"){const v=$("lk").value;navigator.share({title:"Babbo Natale Segreto",text:msgFor(S.pairs[cur][0]),url:v}).catch(()=>{})}
+  else if(a==="copy"){const v=$("lk").value,b=e.target.closest("button");
+    (navigator.clipboard?navigator.clipboard.writeText(`${msgFor(S.pairs[cur][0])}\n${v}`):Promise.reject()).then(()=>{b.textContent="Copiato!"},()=>{$("lk").select();b.textContent="Copialo a mano dal campo sopra"})}
   else if(a==="n")close();
   else if(a==="rs"){S.pairs=null;S.seen=[];S.sent=[];close()}
 });
-function advance(){if(!S.seen.includes(cur))S.seen.push(cur);save();const c=nxt();
-  c>=0?hand(c,"Ora passa il telefono a"):show(`<h2>Tutti hanno visto!</h2><p style="margin-bottom:26px">Buona caccia al regalo</p><button class="big" data-a="n">Chiudi</button>`)}
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden&&!document.body.classList.contains("solo"))close()});
+
 /* il pannello in basso sale con la tastiera */
-const root=document.documentElement,foot=document.querySelector(".foot");
+const root=document.documentElement,foot=$("foot");
 const footRO=new ResizeObserver(()=>root.style.setProperty("--fh",foot.offsetHeight+"px"));footRO.observe(foot);
 const vv=window.visualViewport;
 const kb=()=>{if(!vv)return;const d=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));root.style.setProperty("--kb",d+"px");document.body.classList.toggle("kb",d>60)};
 if(vv){vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb)}
-$("nm").addEventListener("focus",()=>setTimeout(()=>{kb();scrollTo({top:document.body.scrollHeight})},300));
+$("nm").addEventListener("focus",()=>setTimeout(kb,300));
 $("nm").addEventListener("blur",()=>setTimeout(kb,300));
 
-function solo(){const m=location.hash.match(/^#x-([0-9a-f]+)$/);if(!m)return false;
-  try{const o=fromHex(m[1]);if(!o.g||!o.r)throw 0;document.body.classList.add("solo");reveal([o.g,o.r]);return true}
-  catch(e){return false}}
+/* pagina di chi riceve il link */
+function solo(){
+  const m=location.hash.match(/^#x-([0-9a-f]+)$/);if(!m)return false;
+  try{const o=fromHex(m[1]);if(!o.g||!o.r)throw 0;document.body.classList.add("solo");reveal([o.g,o.r]);return true}catch(e){return false}
+}
 addEventListener("hashchange",()=>{if(!solo())location.reload()});
 if(!solo())render();
 }
