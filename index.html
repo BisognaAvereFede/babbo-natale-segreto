@@ -16,7 +16,7 @@
    IDEA: il telefono passa di mano in mano; ogni schermata dice una cosa sola
    PICTURE: la lista dei partecipanti; le schermate di turno a tutto schermo
    COLOUR and TYPE: tutto rosso, testi bianchi, superfici in bianco trasparente; Rubik
-   LAYOUT: contenuto in alto, comandi sempre in basso a portata di pollice */
+   LAYOUT: contenuto in alto o al centro, solo i comandi in basso a portata di pollice */
 :root{color-scheme:light;--r:#d7192d;--rd:#8f0b1b;--w:#fff;--s1:#ffffff1f;--s2:#ffffff33;--m:#ffffffc7;--sa-t:env(safe-area-inset-top);--sa-b:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--r)}
@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}
 .prog{height:6px;border-radius:99px;background:var(--s2);margin:18px auto 0;max-width:240px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--w);border-radius:99px;transition:width .4s}
 .prog[hidden]{display:none}
-.body{margin-top:auto;padding-top:24px}
+.body{padding-top:24px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;font-size:14px;font-weight:600;color:var(--m)}
 .list{list-style:none;margin:0;padding:4px 14px;background:var(--s1);border-radius:24px}
 .list li{display:flex;align-items:center;gap:14px;min-height:68px;padding:8px 0;border-bottom:1.5px solid var(--s1);animation:row .25s ease-out both}
@@ -75,6 +75,7 @@ button,input{font:inherit;color:inherit}
 .foot{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:3;max-width:480px;margin:0 auto;padding:28px 20px calc(14px + var(--sa-b));background:linear-gradient(#d7192d00,#d7192d 26%);transition:bottom .15s}
 .kb .foot{padding-bottom:12px}
 .add{display:flex;gap:10px;margin-bottom:12px}
+.add[hidden],.msg[hidden],.big[hidden]{display:none}
 .add input{flex:1;font-size:17px;font-weight:600;padding:0 18px;height:56px;border:0;border-radius:18px;background:var(--s2);text-transform:uppercase}
 .add input::placeholder{color:var(--m);text-transform:none;font-weight:500}
 .add input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--w)}
@@ -105,24 +106,27 @@ button,input{font:inherit;color:inherit}
 <div class="toast" id="toast" role="status"><span id="tt"></span><button id="undo">Annulla</button></div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:9;background:var(--r);display:flex;align-items:flex-end;justify-content:center;padding:calc(24px + var(--sa-t)) 24px calc(20px + var(--sa-b));overflow-y:auto}
+.ov{position:fixed;inset:0;z-index:9;background:var(--r);display:flex;align-items:stretch;justify-content:center;padding:calc(24px + var(--sa-t)) 24px calc(20px + var(--sa-b));overflow-y:auto}
 .ov[hidden]{display:none}
-.box{width:100%;max-width:420px;text-align:center;animation:up .3s cubic-bezier(.2,.9,.3,1) both}
+.box{width:100%;max-width:420px;min-height:100%;display:flex;flex-direction:column;text-align:center;animation:up .3s cubic-bezier(.2,.9,.3,1) both}
+.info{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}
+.acts{padding-top:12px}
+.info .step{align-self:center}
 @keyframes up{from{opacity:0;transform:translateY(24px)}}
 .step{display:inline-block;margin-bottom:14px;padding:5px 12px;border-radius:99px;background:var(--s2);font-size:13px;font-weight:700}
 .box p{margin:0 0 6px;font-size:18px;color:var(--m)}
 .box h2{margin:0 0 28px;font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
-.secret{min-height:1.1em;margin:4px 0 26px;font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.04}
+.secret{min-height:1.1em;margin:4px 0 12px;font-size:clamp(36px,10vw,54px);font-weight:800;line-height:1.04}
 .secret .val{display:none;overflow-wrap:anywhere}
 .secret.on .val{display:block;animation:pop .2s ease-out}
 .secret.on .dots{display:none}
 @keyframes pop{from{transform:scale(.92);opacity:.4}}
 .dots{opacity:.5;letter-spacing:.14em}
-.hold{position:relative;display:grid;place-items:center;width:184px;height:184px;margin:0 auto 30px;padding:24px;border:0;border-radius:50%;background:var(--w);color:var(--r);font-weight:800;font-size:17px;line-height:1.2;cursor:pointer;box-shadow:0 8px 0 var(--rd),0 0 0 0 #ffffff55;transition:transform .08s,box-shadow .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold{position:relative;display:grid;place-items:center;width:184px;height:184px;margin:0 auto 26px;padding:24px;border:0;border-radius:50%;background:var(--w);color:var(--r);font-weight:800;font-size:17px;line-height:1.2;cursor:pointer;box-shadow:0 8px 0 var(--rd),0 0 0 0 #ffffff55;transition:transform .08s,box-shadow .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .hold:not(.on):not(.used){animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 8px 0 var(--rd),0 0 0 14px #ffffff22}}
 .hold.on{transform:translateY(6px);box-shadow:0 2px 0 var(--rd),0 0 0 0 #fff0}
-.lk{width:100%;margin:0 0 20px;padding:14px;border:0;border-radius:14px;background:var(--s2);font-size:13px;font-family:ui-monospace,monospace;text-align:center}
+.lk{width:100%;margin:4px 0 0;padding:14px;border:0;border-radius:14px;background:var(--s2);font-size:13px;font-family:ui-monospace,monospace;text-align:center}
 .brand{position:fixed;top:calc(18px + var(--sa-t));left:0;right:0;text-align:center;font-weight:700;font-size:15px;color:var(--m);display:none}
 .solo .brand{display:block}
 .solo .app,.solo .foot{display:none}
@@ -211,21 +215,21 @@ $("undo").addEventListener("click",()=>{if(last&&!S.pairs&&!S.ppl.includes(last.
 
 /* overlay */
 let cur=-1;
-const show=h=>{$("box").innerHTML=h;$("ov").hidden=false;document.body.style.overflow="hidden";$("toast").classList.remove("on");const b=$("box").querySelector("button");b&&b.focus()};
+const show=(info,acts="")=>{$("box").innerHTML=`<div class="info">${info}</div><div class="acts">${acts}</div>`;$("ov").hidden=false;document.body.style.overflow="hidden";$("toast").classList.remove("on");const b=$("box").querySelector("button");b&&b.focus()};
 const close=()=>{$("ov").hidden=true;$("box").innerHTML="";document.body.style.overflow="";render()};
 
 function hand(i,intro){
   cur=i;const g=esc(S.pairs[i][0]),again=S.seen.includes(i),n=S.pairs.length;
-  show(`<span class="step">${again?"Di nuovo":`Turno ${S.seen.length+1} di ${n}`}</span><p>${intro||(again?"Vuoi rivedere l'abbinamento di":"Passa il telefono a")}</p><h2 id="ovt">${g}</h2>
-  <button class="big" data-a="me">Sono ${esc(cap(S.pairs[i][0]))}</button>
+  show(`<span class="step">${again?"Di nuovo":`Turno ${S.seen.length+1} di ${n}`}</span><p>${intro||(again?"Vuoi rivedere l'abbinamento di":"Passa il telefono a")}</p><h2 id="ovt">${g}</h2>`,
+  `<button class="big" data-a="me">Sono ${esc(cap(S.pairs[i][0]))}</button>
   <button class="txt" data-a="link">Non c'è? Mandagli il link</button>
   <button class="txt" data-a="n">${intro?"Più tardi":"Indietro"}</button>`);
 }
 function reveal(solo){
   const[g,r]=solo||S.pairs[cur];
-  show(`<p id="ovt">${esc(cap(g))}, fai il regalo a</p><div class="secret" id="sec" aria-live="polite"><span class="dots" aria-label="nascosto">• • •</span><span class="val">${esc(r)}</span></div>
-  <button class="hold" id="hold"><span id="hl">Tieni premuto per vedere</span></button>
-  ${solo?`<p>Acqua in bocca, è un segreto!</p>`:`<button class="big" data-a="done" id="dn" disabled>Fatto, ho visto</button>`}`);
+  show(`<p id="ovt">${esc(cap(g))}, fai il regalo a</p><div class="secret" id="sec" aria-live="polite"><span class="dots" aria-label="nascosto">• • •</span><span class="val">${esc(r)}</span></div>${solo?`<p>Acqua in bocca, è un segreto!</p>`:""}`,
+  `<button class="hold" id="hold"><span id="hl">Tieni premuto per vedere</span></button>
+  ${solo?"":`<button class="big" data-a="done" id="dn" disabled>Fatto, ho visto</button>`}`);
   const h=$("hold"),sec=$("sec");
   const on=e=>{e.preventDefault();if(sec.classList.contains("on"))return;sec.classList.add("on");h.classList.add("on","used");$("hl").textContent="Rilascia per nascondere";buzz(25);if($("dn"))$("dn").disabled=false};
   const off=()=>{sec.classList.remove("on");h.classList.remove("on");$("hl").textContent="Tieni premuto per vedere"};
@@ -238,17 +242,17 @@ function reveal(solo){
 function linkScreen(){
   const g=S.pairs[cur][0],url=LINK(cur);if(!S.sent.includes(cur))S.sent.push(cur);save();
   const canShare=!!navigator.share;
-  show(`<span class="step">Link personale</span><p>Manda questo link a</p><h2 id="ovt">${esc(g)}</h2><input class="lk" id="lk" readonly aria-label="Link personale" value="${esc(url)}">
-  <button class="big" data-a="${canShare?"share":"copy"}" id="cp">${canShare?"Invia link":"Copia link"}</button>
+  show(`<span class="step">Link personale</span><p>Manda questo link a</p><h2 id="ovt">${esc(g)}</h2><input class="lk" id="lk" readonly aria-label="Link personale" value="${esc(url)}">`,
+  `<button class="big" data-a="${canShare?"share":"copy"}" id="cp">${canShare?"Invia link":"Copia link"}</button>
   ${canShare?`<button class="txt" data-a="copy" id="cp2">Copia link</button>`:""}
   <button class="txt" data-a="cont">Continua</button>`);
 }
 const msgFor=g=>`🎅 Babbo Natale Segreto\nCiao ${cap(g)}! Apri il link e tieni premuto per scoprire a chi fai il regalo:`;
 function advance(){
   if(!S.seen.includes(cur))S.seen.push(cur);save();const c=nxt();
-  c>=0?hand(c,"Ora passa il telefono a"):show(`<span class="step">Fine</span><h2 id="ovt">Tutti pronti!</h2><p style="margin:-14px 0 28px">Ognuno sa a chi fare il regalo</p><button class="big" data-a="n">Chiudi</button>`);
+  c>=0?hand(c,"Ora passa il telefono a"):show(`<span class="step">Fine</span><h2 id="ovt">Tutti pronti!</h2><p style="margin:-14px 0 0">Ognuno sa a chi fare il regalo</p>`,`<button class="big" data-a="n">Chiudi</button>`);
 }
-const askReset=()=>show(`<h2 id="ovt">Rifare l'estrazione?</h2><p style="margin:-14px 0 28px">Gli abbinamenti attuali e i link già inviati non varranno più</p><button class="big" data-a="rs">Sì, rifai</button><button class="txt" data-a="n">Annulla</button>`);
+const askReset=()=>show(`<h2 id="ovt">Rifare l'estrazione?</h2><p style="margin:-14px 0 0">Gli abbinamenti attuali e i link già inviati non varranno più</p>`,`<button class="big" data-a="rs">Sì, rifai</button><button class="txt" data-a="n">Annulla</button>`);
 
 /* estrazione */
 function draw(){
