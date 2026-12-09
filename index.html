@@ -258,16 +258,19 @@ const askReset=()=>show(`<h2 id="ovt">Rifare l'estrazione?</h2><p style="margin:
 
 /* estrazione */
 function draw(){
-  const P=S.ppl,r=[...P];
-  const si=P.indexOf("SEBASTIANO"),fix=si>=0&&P.includes("CARLA");
+  const P=S.ppl;
   /* coppie vietate in una sola direzione: [chi regala, a chi non può regalare] */
   const NO=[["CHIARA","MICHELE"],["MICHELE","DANIEL"],["ELENA","IGOR"],["ROSARIO","LORIS"],["DANIEL","ELENA"],["SAMUELE","FEDERICA"],["FEDERICA","CARLA"],["CARLA","DAVIDE"],["IGOR","RICCARDO"],["DAVIDE","SAMUELE"],["RICCARDO","CHIARA"],["LORIS","ROSARIO"]];
-  const bad=(g,x)=>g===x||NO.some(([a,b])=>a===g&&b===x)||(fix&&g==="SEBASTIANO"&&x!=="CARLA");
-  for(let t=0;t<50000;t++){
-    for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
-    if(P.every((p,i)=>!bad(p,r[i])))return P.map((p,i)=>[p,r[i]]);
-  }
-  return null;
+  /* abbinamenti fissi, valgono sopra le coppie vietate: [chi regala, a chi regala] */
+  const FIX=[["SEBASTIANO","CARLA"],["ELENA","DANIEL"],["DANIEL","ELENA"]].filter(([g,x])=>P.includes(g)&&P.includes(x));
+  const bad=(g,x)=>{const f=FIX.find(([a])=>a===g);if(f)return x!==f[1];return g===x||NO.some(([a,b])=>a===g&&b===x)};
+  /* ricerca con ritorno indietro in ordine casuale: trova sempre una soluzione se esiste */
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const ord=sh([...P]).sort((a,b)=>P.filter(x=>!bad(a,x)).length-P.filter(x=>!bad(b,x)).length);
+  const used=new Set(),out={};let steps=0;
+  const go=k=>{if(k===ord.length)return true;if(++steps>200000)return false;const g=ord[k];
+    for(const x of sh(P.filter(x=>!used.has(x)&&!bad(g,x)))){used.add(x);out[g]=x;if(go(k+1))return true;used.delete(x)}return false};
+  return go(0)?P.map(p=>[p,out[p]]):null;
 }
 
 /* eventi */
